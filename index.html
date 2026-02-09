@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="SpineDaily — стартовый план упражнений за 7 минут. Без регистрации.">
+<meta name="theme-color" content="#0f0f1a">
+<title>SpineDaily — план на сегодня</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧘</text></svg>">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:#0f0f1a;color:#e8e8f0;line-height:1.5;min-height:100dvh;overflow-x:hidden}
+#app{max-width:480px;margin:0 auto;padding:0 20px;min-height:100dvh;display:flex;flex-direction:column}
+h1{font-size:1.6rem;font-weight:700;line-height:1.25;letter-spacing:-0.02em}
+h2{font-size:1.35rem;font-weight:600;line-height:1.3}
+h3{font-size:1.05rem;font-weight:600}
+p{font-size:0.95rem}
+
+/* Buttons */
+.btn-primary{display:block;width:100%;padding:16px 24px;font-size:1.05rem;font-weight:600;color:#fff;background:linear-gradient(135deg,#6c5ce7,#a855f7);border:none;border-radius:14px;cursor:pointer;text-align:center;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease,opacity .15s ease;-webkit-appearance:none;min-height:52px}
+.btn-primary:active{transform:scale(0.97)}
+.btn-primary:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.btn-primary:not(:disabled):hover{box-shadow:0 4px 20px rgba(108,92,231,0.4)}
+.btn-secondary{display:block;width:100%;padding:14px 24px;font-size:0.95rem;font-weight:500;color:#c4b5fd;background:transparent;border:1.5px solid rgba(196,181,253,0.3);border-radius:14px;cursor:pointer;text-align:center;transition:background .15s ease;min-height:48px}
+.btn-secondary:active{background:rgba(196,181,253,0.08)}
+.btn-text{background:none;border:none;color:rgba(196,181,253,0.6);font-size:0.85rem;cursor:pointer;padding:8px 12px;transition:color .15s}
+.btn-text:hover{color:#c4b5fd}
+
+/* Fade */
+.fade-in{animation:fadeUp .35s ease-out both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* Hero */
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:60px 0 40px;gap:20px}
+.hero-logo{font-size:1.1rem;font-weight:700;letter-spacing:0.08em;color:#a855f7;text-transform:uppercase}
+.hero h1{color:#fff;max-width:340px}
+.hero-sub{color:rgba(232,232,240,0.7);max-width:320px}
+.hero .btn-primary{margin-top:12px;max-width:300px}
+.hero-trust{font-size:0.75rem;color:rgba(232,232,240,0.4);margin-top:8px}
+
+/* Quiz */
+.quiz-wrap{flex:1;display:flex;flex-direction:column}
+.quiz{flex:1;display:flex;flex-direction:column;padding:32px 0 24px;gap:20px}
+.quiz-progress{display:flex;align-items:center;gap:12px}
+.quiz-progress-text{font-size:0.85rem;font-weight:600;color:#a855f7;min-width:28px}
+.quiz-bar-outer{flex:1;height:6px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden}
+.quiz-bar-fill{height:100%;background:linear-gradient(90deg,#6c5ce7,#a855f7);border-radius:3px;transition:width .3s ease}
+.quiz h2{color:#fff}
+.quiz-hint{font-size:0.8rem;color:rgba(232,232,240,0.5);margin-top:-8px}
+.quiz-options{display:flex;flex-direction:column;gap:10px;flex:1}
+.quiz-opt{display:flex;align-items:center;width:100%;min-height:52px;padding:14px 18px;font-size:0.95rem;font-family:inherit;color:#e8e8f0;background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.1);border-radius:12px;cursor:pointer;text-align:left;transition:background .15s,border-color .2s,transform .1s}
+.quiz-opt:active{transform:scale(0.98)}
+.quiz-opt.sel{background:rgba(168,85,247,0.12);border-color:#a855f7;color:#fff}
+.quiz-actions{display:flex;align-items:center;gap:8px;margin-top:auto;padding:24px 0 20px;position:sticky;bottom:0;background:linear-gradient(to top,#0f0f1a 70%,transparent)}
+.quiz-actions .btn-secondary{flex:0 0 auto;width:auto;padding:12px 16px;font-size:0.85rem;min-height:44px}
+.quiz-actions .btn-text{flex:0 0 auto}
+.quiz-actions .btn-primary{flex:1;min-height:48px}
+
+/* Result */
+.result-wrap{flex:1;display:flex;flex-direction:column}
+.result{flex:1;display:flex;flex-direction:column;padding:32px 0 24px;gap:20px;position:relative}
+.result h2{color:#fff;text-align:center}
+.ex-cards{display:flex;flex-direction:column;gap:12px}
+.ex-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.ex-card h3{color:#fff}
+.ex-card-meta{font-size:0.8rem;color:#a855f7;font-weight:600}
+.ex-card-instr{font-size:0.88rem;color:rgba(232,232,240,0.75)}
+.ex-card-tip{font-size:0.8rem;color:rgba(232,232,240,0.5)}
+.result-note{font-size:0.85rem;color:#a855f7;text-align:center;font-weight:500}
+.result-starter{font-size:0.82rem;color:rgba(232,232,240,0.5);text-align:center;line-height:1.4}
+.btn-tg{margin-top:8px}
+.btn-restart{margin-top:4px}
+
+/* Confetti */
+.confetti{position:relative;width:100%;height:0;display:flex;justify-content:center;overflow:visible;pointer-events:none}
+.cdot{position:absolute;width:8px;height:8px;border-radius:50%;top:0;opacity:0}
+.cdot:nth-child(odd){background:#a855f7}
+.cdot:nth-child(even){background:#6c5ce7}
+.cdot:nth-child(3n){background:#f472b6;width:6px;height:6px}
+.cdot:nth-child(4n){background:#34d399;width:7px;height:7px}
+.confetti.go .cdot:nth-child(1){animation:c1 .8s ease-out forwards}
+.confetti.go .cdot:nth-child(2){animation:c2 .8s ease-out .05s forwards}
+.confetti.go .cdot:nth-child(3){animation:c3 .8s ease-out .08s forwards}
+.confetti.go .cdot:nth-child(4){animation:c4 .8s ease-out .1s forwards}
+.confetti.go .cdot:nth-child(5){animation:c5 .8s ease-out .12s forwards}
+.confetti.go .cdot:nth-child(6){animation:c6 .8s ease-out .15s forwards}
+.confetti.go .cdot:nth-child(7){animation:c7 .8s ease-out .17s forwards}
+.confetti.go .cdot:nth-child(8){animation:c8 .8s ease-out .2s forwards}
+.confetti.go .cdot:nth-child(9){animation:c9 .8s ease-out .22s forwards}
+.confetti.go .cdot:nth-child(10){animation:c10 .8s ease-out .25s forwards}
+.confetti.go .cdot:nth-child(11){animation:c11 .8s ease-out .27s forwards}
+.confetti.go .cdot:nth-child(12){animation:c12 .8s ease-out .3s forwards}
+@keyframes c1{0%{opacity:1;transform:translate(0,0) scale(.5)}60%{opacity:1}100%{opacity:0;transform:translate(70px,-60px) scale(.2)}}
+@keyframes c2{0%{opacity:1;transform:translate(0,0) scale(.5)}60%{opacity:1}100%{opacity:0;transform:translate(50px,-80px) scale(.2)}}
+@keyframes c3{0%{opacity:1;transform:translate(0,0) scale(.5)}60%{opacity:1}100%{opacity:0;transform:translate(10px,-90px) scale(.2)}}
+@keyframes c4{0%{opacity:1;transform:translate(0,0) scale(.5)}60%{opacity:1}100%{opacity:0;transform:translate(-30px,-75px) scale(.2)}}
+@keyframes c5{0%{opacity:1;transform:translate(0,0) scale(.5)}60%{opacity:1}100%{opacity:0;transform:translate(-65px,-55px) scale(.2)}}
+@keyframes c6{0%{opacity:1;transform:translate(0,0) scale(.5)}60%{opacity:1}100%{opacity:0;transform:translate(-80px,-20px) scale(.2)}}
+@keyframes c7{0%{opacity:1;transform:translate(0,0) scale(.5)}60%{opacity:1}100%{opacity:0;transform:translate(-70px,20px) scale(.2)}}
+@keyframes c8{0%{opacity:1;transform:translate(0,0) scale(.5)}60%{opacity:1}100%{opacity:0;transform:translate(-40px,40px) scale(.2)}}
+@keyframes c9{0%{opacity:1;transform:translate(0,0) scale(.5)}60%{opacity:1}100%{opacity:0;transform:translate(5px,45px) scale(.2)}}
+@keyframes c10{0%{opacity:1;transform:translate(0,0) scale(.5)}60%{opacity:1}100%{opacity:0;transform:translate(40px,35px) scale(.2)}}
+@keyframes c11{0%{opacity:1;transform:translate(0,0) scale(.5)}60%{opacity:1}100%{opacity:0;transform:translate(65px,10px) scale(.2)}}
+@keyframes c12{0%{opacity:1;transform:translate(0,0) scale(.5)}60%{opacity:1}100%{opacity:0;transform:translate(80px,-15px) scale(.2)}}
+
+/* Footer */
+.app-footer{padding:24px 0;text-align:center;display:flex;justify-content:center;align-items:center;gap:12px;margin-top:auto}
+.footer-link{background:none;border:none;color:rgba(232,232,240,0.35);font-size:0.75rem;cursor:pointer;text-decoration:underline;text-underline-offset:2px;transition:color .15s;font-family:inherit}
+.footer-link:hover{color:rgba(232,232,240,0.6)}
+.footer-sep{color:rgba(232,232,240,0.2);font-size:0.75rem}
+
+/* Modal */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.modal-ov.open{opacity:1;pointer-events:auto}
+.modal-box{background:#1a1a2e;border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:80vh;overflow-y:auto;padding:24px 20px 40px;position:relative;transform:translateY(100%);transition:transform .3s ease}
+.modal-ov.open .modal-box{transform:translateY(0)}
+.modal-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.06);border:none;color:#e8e8f0;font-size:1.1rem;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.modal-close:hover{background:rgba(255,255,255,0.12)}
+.modal-title{font-size:1.15rem;color:#fff;margin-bottom:16px;padding-right:40px}
+.modal-body{display:flex;flex-direction:column;gap:12px;color:rgba(232,232,240,0.7);font-size:0.88rem;line-height:1.6}
+.modal-body a{color:#a855f7;text-decoration:underline;text-underline-offset:2px}
+
+/* Responsive */
+@media(min-width:600px){
+  #app{max-width:540px;padding:0 32px}
+  h1{font-size:2rem}h2{font-size:1.5rem}
+  .hero{padding:80px 0 60px}
+  .quiz-opt{min-height:56px;padding:16px 20px}
+  .ex-card{padding:20px}
+  .modal-box{border-radius:20px;margin-bottom:40px;max-height:70vh}
+  .modal-ov{align-items:center}
+}
+@media(min-width:1024px){#app{max-width:600px}.hero h1{max-width:440px}.btn-primary:not(:disabled):hover{transform:translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+::selection{background:rgba(168,85,247,0.3);color:#fff}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- GoatCounter (replace YOURCODE with your actual code) -->
+<script data-goatcounter="https://YOURCODE.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================
+   CONFIG
+   ============================================ */
+var TELEGRAM_LINK = "https://t.me/spinedaily_bot?start=quiz";
+var TIKTOK_PIXEL_ID = ""; // set to enable
+
+/* ============================================
+   TRACKING
+   ============================================ */
+var UTM_KEYS = ["utm_source","utm_campaign","utm_medium","utm_content","utm_term"];
+
+function parseUTM(){
+  try{
+    var p = new URLSearchParams(location.search), u = {}, any = false;
+    UTM_KEYS.forEach(function(k){ var v=p.get(k); if(v){u[k]=v;any=true;} });
+    if(any) localStorage.setItem("sd_utm", JSON.stringify(u));
+  }catch(e){}
+}
+
+function trackEvent(name, title){
+  try{
+    if(window.goatcounter && typeof window.goatcounter.count === "function"){
+      window.goatcounter.count({path:name, title:title||name, event:true});
+    } else { console.debug("[gc] unavailable:", name); }
+  }catch(e){ console.debug("[gc] err:", e); }
+}
+
+function initTTPixel(){
+  if(!TIKTOK_PIXEL_ID) return;
+  try{
+    !function(w,d,t){w.TiktokAnalyticsObject=t;var q=w[t]=w[t]||[];q.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];q.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)));};};for(var i=0;i<q.methods.length;i++)q.setAndDefer(q,q.methods[i]);q.instance=function(t){for(var e=q._i[t]||[],n=0;n<q.methods.length;n++)q.setAndDefer(e,q.methods[n]);return e;};q.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";q._i=q._i||{};q._i[e]=[];q._i[e]._u=i;q._t=q._t||{};q._t[e+"_"+n]=1;var o=d.createElement("script");o.type="text/javascript";o.async=!0;o.src=i+"?sdkid="+e+"&lib="+t;d.getElementsByTagName("head")[0].appendChild(o);};q.load(TIKTOK_PIXEL_ID);q.page();}(window,document,"ttq");
+  }catch(e){}
+}
+
+/* ============================================
+   STATE
+   ============================================ */
+var LS_KEY = "sd_state";
+var state = freshState();
+
+function freshState(){
+  return {screen:"hero", step:0, answers:[null,null,null,null,null], plan:null};
+}
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      var s = JSON.parse(raw);
+      state = Object.assign(freshState(), s);
+      if(["hero","quiz","result"].indexOf(state.screen)<0) state.screen="hero";
+      if(typeof state.step!=="number"||state.step<0||state.step>4) state.step=0;
+      if(!Array.isArray(state.answers)||state.answers.length!==5) state.answers=[null,null,null,null,null];
+    }
+  }catch(e){state=freshState();}
+}
+
+function saveState(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}
+}
+
+/* ============================================
+   EXERCISE LIBRARY
+   ============================================ */
+var exercises = [
+  {id:"neck_tilt",title:"Наклоны головы в стороны",targets:["neck"],type:"mobility",dur:60,instructions:"Медленно наклоните голову к плечу, задержите на 3 сек. Повторите в другую сторону.",tip:"Не запрокидывайте голову назад."},
+  {id:"neck_rot",title:"Плавные повороты головы",targets:["neck"],type:"mobility",dur:45,instructions:"Поверните голову вправо, задержите 2 сек. Вернитесь в центр, повторите влево.",tip:"Двигайтесь без резких движений."},
+  {id:"chin_tuck",title:"Втягивание подбородка",targets:["neck"],type:"activation",reps:10,instructions:"Втяните подбородок назад, сохраняя взгляд прямо. Задержите на 2 сек.",tip:"Не наклоняйте голову вниз."},
+  {id:"sh_rolls",title:"Вращения плечами",targets:["shoulders"],type:"mobility",dur:45,instructions:"Поднимите плечи вверх, отведите назад, опустите вниз. 8 кругов в каждую сторону.",tip:"Держите шею расслабленной."},
+  {id:"wall_angels",title:"Ангелы у стены",targets:["shoulders","upper_back"],type:"activation",reps:8,instructions:"Прижмите спину и руки к стене. Медленно поднимайте руки вверх и опускайте.",tip:"Не отрывайте поясницу от стены."},
+  {id:"sh_stretch",title:"Растяжка плеча через грудь",targets:["shoulders"],type:"mobility",dur:40,instructions:"Потяните одну руку через грудь, мягко прижмите другой. Удерживайте 15 сек каждую.",tip:"Не тяните за локоть слишком сильно."},
+  {id:"cat_cow",title:"Кошка-корова",targets:["upper_back","lower_back"],type:"mobility",reps:8,instructions:"Встаньте на четвереньки. На вдохе прогните спину, на выдохе скруглите.",tip:"Двигайтесь медленно, следите за дыханием."},
+  {id:"thor_rot",title:"Ротация грудного отдела",targets:["upper_back"],type:"mobility",reps:6,instructions:"Сидя, положите руку за голову. Поверните корпус в сторону руки. По 6 раз на каждую.",tip:"Таз остаётся на месте."},
+  {id:"pelv_tilt",title:"Наклон таза лёжа",targets:["lower_back","core"],type:"activation",reps:10,instructions:"Лягте на спину, согните колени. Прижмите поясницу к полу, затем расслабьте.",tip:"Не задерживайте дыхание."},
+  {id:"knee_chest",title:"Колено к груди",targets:["lower_back","hips"],type:"mobility",dur:60,instructions:"Лёжа на спине, подтяните одно колено к груди. Удерживайте 15 сек, поменяйте ногу.",tip:"Не отрывайте голову от пола."},
+  {id:"dead_bug",title:"Мёртвый жук",targets:["core"],type:"activation",reps:8,instructions:"Лёжа, руки вверх, колени согнуты 90°. Вытяните правую руку и левую ногу, вернитесь.",tip:"Поясница прижата к полу."},
+  {id:"bird_dog",title:"Птица-собака",targets:["core","lower_back"],type:"activation",reps:8,instructions:"На четвереньках вытяните правую руку и левую ногу. Задержите 3 сек. Чередуйте.",tip:"Не прогибайте поясницу."},
+  {id:"hip_circ",title:"Круги тазом",targets:["hips"],type:"mobility",dur:40,instructions:"Стоя, руки на поясе. Нарисуйте большие круги тазом — 8 в каждую сторону.",tip:"Колени слегка согнуты."},
+  {id:"gl_bridge",title:"Ягодичный мост",targets:["hips","core"],type:"activation",reps:10,instructions:"Лёжа на спине, стопы на полу. Поднимите таз вверх, сожмите ягодицы. Задержите 2 сек.",tip:"Не перепрогибайте поясницу."},
+  {id:"post_reset",title:"Сброс осанки",targets:["upper_back","shoulders"],type:"reset",dur:30,instructions:"Встаньте, вдохните глубоко. Поднимите плечи к ушам — выдохните и сбросьте их вниз. 3 раза.",tip:"Расслабьте челюсть."},
+  {id:"stand_reset",title:"Стоячий сброс",targets:["core","upper_back"],type:"reset",dur:45,instructions:"Встаньте у стены: пятки, таз, лопатки, затылок касаются стены. Дышите 30 сек.",tip:"Не напрягайте шею."}
+];
+
+/* ============================================
+   PLAN GENERATOR
+   ============================================ */
+var areaMap = {"Шея":"neck","Плечи":"shoulders","Верх спины":"upper_back","Поясница":"lower_back","Таз/копчик":"hips","Ноги":"hips","Не уверен(а)":null};
+
+function generatePlan(answers){
+  var areas = answers[0] || ["Не уверен(а)"];
+  var sitting = answers[2] || "3–6ч";
+  var activity = answers[3] || "Средний";
+  var timeSlot = answers[4] || "7–10 мин";
+
+  var maxEx, mins;
+  switch(timeSlot){
+    case "3–5 мин": maxEx=4; mins=5; break;
+    case "7–10 мин": maxEx=6; mins=7; break;
+    case "12–15 мин": maxEx=6; mins=12; break;
+    case "20+ мин": maxEx=6; mins=20; break;
+    default: maxEx=5; mins=7;
+  }
+
+  var plan=[], used={};
+  function add(e){ if(!used[e.id] && plan.length<maxEx){ used[e.id]=1; plan.push(e); } }
+  function findBy(tgt,tp){ return exercises.find(function(e){ return e.targets.indexOf(tgt)>=0 && (!tp||e.type===tp) && !used[e.id]; }); }
+
+  var isUnsure = areas.length===1 && areas[0]==="Не уверен(а)";
+
+  if(isUnsure){
+    ["neck","shoulders","upper_back","lower_back","core","hips"].forEach(function(t){
+      var e=findBy(t); if(e) add(e);
+    });
+  } else {
+    areas.forEach(function(a){
+      var t=areaMap[a]; if(!t) return;
+      if(t==="neck"||t==="shoulders"){
+        var m=findBy(t,"mobility"); if(m) add(m);
+        var ac=findBy(t,"activation"); if(ac) add(ac);
+      }
+      if(t==="lower_back"){
+        var c=findBy("core","activation"); if(c) add(c);
+        var h=findBy("hips","mobility"); if(h) add(h);
+        var lb=findBy("lower_back","mobility"); if(lb) add(lb);
+      }
+      if(t==="upper_back"){ var ub=findBy(t,"mobility"); if(ub) add(ub); }
+      if(t==="hips"){
+        var hm=findBy("hips","mobility"); if(hm) add(hm);
+        var ha=findBy("hips","activation"); if(ha) add(ha);
+      }
+    });
+  }
+
+  if(!plan.some(function(e){return e.type==="mobility";})){
+    var mob=exercises.find(function(e){return e.type==="mobility"&&!used[e.id];}); if(mob) add(mob);
+  }
+  if(!plan.some(function(e){return e.type==="activation";})){
+    var act=exercises.find(function(e){return e.type==="activation"&&!used[e.id];}); if(act) add(act);
+  }
+  if(sitting==="6–9ч"||sitting==="9+ч"){
+    var rst=exercises.find(function(e){return e.type==="reset"&&!used[e.id];}); if(rst) add(rst);
+  }
+  if(plan.length<3){
+    exercises.forEach(function(e){ if(plan.length<maxEx && !used[e.id]) add(e); });
+  }
+
+  var result = plan.slice(0,maxEx);
+  if(activity==="Низкий"){
+    result.sort(function(a,b){
+      var da=a.dur||(a.reps||8)*5, db=b.dur||(b.reps||8)*5; return da-db;
+    });
+  }
+
+  return {exercises:result, displayMinutes:mins, showTelegramNote:timeSlot==="20+ мин"};
+}
+
+/* ============================================
+   QUIZ DATA
+   ============================================ */
+var QUESTIONS = [
+  {title:"Где чаще всего чувствуете напряжение или дискомфорт?", multi:true, max:2,
+   opts:["Шея","Плечи","Верх спины","Поясница","Таз/копчик","Ноги","Не уверен(а)"]},
+  {title:"Когда обычно становится хуже?", multi:false,
+   opts:["После долгого сидения","Утром после сна","После ходьбы/стояния","После нагрузки","В течение дня"]},
+  {title:"Сколько времени в день вы в основном сидите?", multi:false,
+   opts:["До 3ч","3–6ч","6–9ч","9+ч"]},
+  {title:"Какой у вас обычный уровень активности?", multi:false,
+   opts:["Низкий","Средний","Высокий"]},
+  {title:"Сколько времени реально готовы уделять в день?", multi:false,
+   opts:["3–5 мин","7–10 мин","12–15 мин","20+ мин"]}
+];
+
+/* ============================================
+   DOM HELPERS
+   ============================================ */
+function $(sel,ctx){return (ctx||document).querySelector(sel);}
+function h(tag,cls,txt){
+  var el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(txt)el.textContent=txt;
+  return el;
+}
+
+/* ============================================
+   RENDER APP
+   ============================================ */
+function render(){
+  var app=$("#app"); app.innerHTML="";
+  switch(state.screen){
+    case "quiz": renderQuiz(app); break;
+    case "result": renderResult(app); break;
+    default: renderHero(app);
+  }
+  renderFooter(app);
+}
+
+/* ---- HERO ---- */
+function renderHero(app){
+  var s=h("section","hero fade-in");
+  var logo=h("div","hero-logo","SpineDaily");
+  var hl=h("h1","","5 вопросов → план на сегодня (7 минут)");
+  var sub=h("p","hero-sub","Отметьте пару пунктов — получите стартовый план упражнений.");
+  var btn=h("button","btn-primary","Начать");
+  btn.onclick=function(){
+    trackEvent("quiz_start","Quiz started");
+    state.screen="quiz"; state.step=0; saveState(); render();
+  };
+  var trust=h("p","hero-trust","Без регистрации. Не является мед. консультацией.");
+  s.append(logo,hl,sub,btn,trust);
+  app.appendChild(s);
+}
+
+/* ---- QUIZ ---- */
+var curSel = null;
+
+function renderQuiz(app){
+  var wrap=h("div","quiz-wrap");
+  var sec=h("section","quiz fade-in");
+  var step=state.step, q=QUESTIONS[step];
+
+  // Load saved
+  var saved=state.answers[step];
+  curSel = q.multi ? (saved ? saved.slice() : []) : (saved||null);
+
+  // Progress
+  var prog=h("div","quiz-progress");
+  var ptxt=h("span","quiz-progress-text",(step+1)+"/5");
+  var pbar=h("div","quiz-bar-outer");
+  var pfill=h("div","quiz-bar-fill");
+  pfill.style.width = ((step+1)/5*100)+"%";
+  pbar.appendChild(pfill);
+  prog.append(ptxt,pbar);
+
+  var title=h("h2","",q.title);
+
+  var hint=null;
+  if(q.multi){ hint=h("p","quiz-hint","Выберите до "+q.max); }
+
+  // Options
+  var optsWrap=h("div","quiz-options");
+  q.opts.forEach(function(opt){
+    var isSel = q.multi ? curSel.indexOf(opt)>=0 : curSel===opt;
+    var btn=h("button","quiz-opt"+(isSel?" sel":""), opt);
+    btn.dataset.v=opt;
+    btn.onclick=function(){ handleOpt(q,opt,optsWrap); };
+    optsWrap.appendChild(btn);
+  });
+
+  // Actions
+  var acts=h("div","quiz-actions");
+
+  if(step>0){
+    var back=h("button","btn-secondary","← Назад");
+    back.onclick=function(){ state.step=step-1; saveState(); render(); };
+    acts.appendChild(back);
+  }
+
+  var skip=h("button","btn-text","Пропустить");
+  skip.onclick=function(){
+    var def = q.multi ? ["Не уверен(а)"] : q.opts[q.opts.length-1];
+    state.answers[step]=def; saveState();
+    trackEvent("quiz_step_"+(step+1),"Step "+(step+1)+" skipped");
+    advance(step);
+  };
+  acts.appendChild(skip);
+
+  var next=h("button","btn-primary","Далее");
+  next.disabled = !isValid(q);
+  next.onclick=function(){
+    if(!isValid(q)) return;
+    state.answers[step]=curSel; saveState();
+    trackEvent("quiz_step_"+(step+1),"Step "+(step+1));
+    advance(step);
+  };
+  acts.appendChild(next);
+
+  sec.append(prog,title);
+  if(hint)sec.appendChild(hint);
+  sec.append(optsWrap,acts);
+  wrap.appendChild(sec);
+  app.appendChild(wrap);
+}
+
+function handleOpt(q,opt,wrap){
+  if(q.multi){
+    if(opt==="Не уверен(а)"){
+      curSel=["Не уверен(а)"];
+    } else {
+      curSel=curSel.filter(function(v){return v!=="Не уверен(а)";});
+      var idx=curSel.indexOf(opt);
+      if(idx>=0) curSel.splice(idx,1);
+      else if(curSel.length<q.max) curSel.push(opt);
+      else { curSel.shift(); curSel.push(opt); }
+    }
+    wrap.querySelectorAll(".quiz-opt").forEach(function(b){
+      b.classList.toggle("sel", curSel.indexOf(b.dataset.v)>=0);
+    });
+  } else {
+    curSel=opt;
+    wrap.querySelectorAll(".quiz-opt").forEach(function(b){
+      b.classList.toggle("sel", b.dataset.v===opt);
+    });
+  }
+  var nb=$(".quiz-actions .btn-primary");
+  if(nb) nb.disabled=!isValid(q);
+}
+
+function isValid(q){
+  if(q.multi) return curSel && curSel.length>0;
+  return curSel!==null;
+}
+
+function advance(cur){
+  if(cur<4){
+    state.step=cur+1; saveState(); render();
+  } else {
+    var plan=generatePlan(state.answers);
+    state.plan=plan; state.screen="result"; saveState();
+    trackEvent("quiz_complete","Quiz completed");
+    render();
+  }
+}
+
+/* ---- RESULT ---- */
+function renderResult(app){
+  var plan=state.plan;
+  if(!plan){state.screen="hero";saveState();render();return;}
+
+  var wrap=h("div","result-wrap");
+  var sec=h("section","result fade-in");
+
+  // Confetti
+  var conf=h("div","confetti");
+  for(var i=0;i<12;i++) conf.appendChild(h("span","cdot"));
+  sec.appendChild(conf);
+  setTimeout(function(){conf.classList.add("go");},50);
+
+  var title=h("h2","","Ваш план на сегодня: "+plan.displayMinutes+" минут");
+  sec.appendChild(title);
+
+  // Cards
+  var cards=h("div","ex-cards");
+  plan.exercises.forEach(function(ex){
+    var card=h("div","ex-card");
+    var ct=h("h3","",ex.title);
+    var meta=h("span","ex-card-meta", ex.dur ? ex.dur+" сек" : ex.reps+" повторений");
+    var instr=h("p","ex-card-instr",ex.instructions);
+    var tip=h("p","ex-card-tip","💡 "+ex.tip);
+    card.append(ct,meta,instr,tip);
+    cards.appendChild(card);
+  });
+  sec.appendChild(cards);
+
+  if(plan.showTelegramNote){
+    sec.appendChild(h("p","result-note","Полный план и напоминания — в Telegram"));
+  }
+
+  sec.appendChild(h("p","result-starter","Это стартовый план. В Telegram — планы на каждый день + напоминания."));
+
+  // TG button
+  var tg=document.createElement("a");
+  tg.className="btn-primary btn-tg";
+  tg.href=TELEGRAM_LINK;
+  tg.target="_blank";
+  tg.rel="noopener";
+  tg.textContent="Получать план каждый день в Telegram";
+  tg.onclick=function(e){
+    e.preventDefault();
+    trackEvent("tg_click","Telegram CTA clicked");
+    setTimeout(function(){ window.open(TELEGRAM_LINK,"_blank","noopener"); },150);
+  };
+  sec.appendChild(tg);
+
+  // Restart
+  var rst=h("button","btn-secondary btn-restart","Начать заново");
+  rst.onclick=function(){
+    trackEvent("restart","Quiz restarted");
+    state=freshState(); saveState(); render();
+  };
+  sec.appendChild(rst);
+
+  wrap.appendChild(sec);
+  app.appendChild(wrap);
+}
+
+/* ---- FOOTER ---- */
+function renderFooter(app){
+  var f=h("footer","app-footer");
+  var p=h("button","footer-link","Политика конфиденциальности");
+  p.onclick=function(){openModal("privacy");};
+  var sep=h("span","footer-sep","·");
+  var c=h("button","footer-link","Контакты");
+  c.onclick=function(){openModal("contacts");};
+  f.append(p,sep,c);
+  app.appendChild(f);
+}
+
+/* ---- MODAL ---- */
+var modalEl=null;
+function ensureModal(){
+  if(modalEl) return modalEl;
+  modalEl=h("div","modal-ov");
+  var box=h("div","modal-box");
+  var cls=h("button","modal-close","✕");
+  cls.onclick=closeModal;
+  var t=h("h3","modal-title");
+  var b=h("div","modal-body");
+  box.append(cls,t,b);
+  modalEl.appendChild(box);
+  modalEl.onclick=function(e){if(e.target===modalEl)closeModal();};
+  document.body.appendChild(modalEl);
+  return modalEl;
+}
+function openModal(type){
+  var m=ensureModal();
+  var t=$(".modal-title",m), b=$(".modal-body",m);
+  if(type==="privacy"){
+    t.textContent="Политика конфиденциальности";
+    b.innerHTML='<p>Ответы на вопросы хранятся локально в вашем браузере (localStorage). Они не передаются на сервер.</p><p>Мы собираем анонимные аналитические события (включая UTM-параметры) для улучшения продукта. Персональные данные не обрабатываются.</p><p>SpineDaily не ставит диагнозов и не предоставляет медицинских рекомендаций. Вся информация носит исключительно оздоровительный и ознакомительный характер.</p><p>Не является медицинской консультацией.</p>';
+  } else {
+    t.textContent="Контакты";
+    b.innerHTML='<p>По вопросам и предложениям:</p><p><a href="mailto:hello@spinedaily.com">hello@spinedaily.com</a></p>';
+  }
+  m.classList.add("open");
+  document.body.style.overflow="hidden";
+}
+function closeModal(){
+  if(!modalEl)return;
+  modalEl.classList.remove("open");
+  document.body.style.overflow="";
+}
+
+/* ============================================
+   INIT
+   ============================================ */
+parseUTM();
+initTTPixel();
+loadState();
+setTimeout(function(){ trackEvent("page_view","SpineDaily Landing"); },800);
+render();
+
+})();
+</script>
+</body>
+</html>
